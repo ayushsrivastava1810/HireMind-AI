@@ -18,7 +18,7 @@ export const createOrder = async (req,res) => {
 
     const order = await razorpay.orders.create(options)
 
-     await Payment.create({
+     const payment = await Payment.create({
       userId: req.userId,
       planId,
       amount,
@@ -27,7 +27,11 @@ export const createOrder = async (req,res) => {
       status: "created",
     });
 
-    return res.json(order);
+    return res.json({
+  orderId: order.id,      // ✅ FIX
+  amount: order.amount,   // ✅ FIX
+  paymentId: payment._id  // ✅ FIX
+});
 
     
     } catch (error) {

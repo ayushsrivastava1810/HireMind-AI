@@ -4,6 +4,32 @@ import { askAi } from "../services/openRouter.service.js";
 import User from "../models/user.model.js";
 import Interview from "../models/interview.model.js";
 
+const safeJsonParse = (text) => {
+  try {
+    let cleaned = text;
+
+    // Remove markdown
+    if (cleaned.includes("```")) {
+      cleaned = cleaned.replace(/```json|```/g, "").trim();
+    }
+
+    // Extract only JSON part (important 🔥)
+    const firstBrace = cleaned.indexOf("{");
+    const lastBrace = cleaned.lastIndexOf("}");
+
+    if (firstBrace !== -1 && lastBrace !== -1) {
+      cleaned = cleaned.substring(firstBrace, lastBrace + 1);
+    }
+
+    return JSON.parse(cleaned);
+
+  } catch (error) {
+    console.error("❌ JSON PARSE FAILED");
+    console.error("RAW AI:", text);
+    throw new Error("Invalid AI JSON response");
+  }
+};
+
 export const analyzeResume = async (req, res) => {
   try {
     if (!req.file) {
@@ -56,8 +82,10 @@ Return strictly JSON:
 
 
     const aiResponse = await askAi(messages)
+    console.log("AI RESPONSE:", aiResponse);
+    
 
-    const parsed = JSON.parse(aiResponse);
+const parsed = safeJsonParse(aiResponse);
 
     fs.unlinkSync(filepath)
 
@@ -90,7 +118,7 @@ export const generateQuestion = async (req, res) => {
     experience = experience?.trim();
     mode = mode?.trim();
 
-    if (!role || !experience || !mode) {
+    if (!role ||  !mode) {
       return res.status(400).json({ message: "Role, Experience and Mode are required." })
     }
 
@@ -313,9 +341,11 @@ Answer: ${answer}
 
 
     const aiResponse = await askAi(messages)
+    console.log("AI RESPONSE:", aiResponse);
 
+    
 
-    const parsed = JSON.parse(aiResponse);
+const parsed = safeJsonParse(aiResponse);
 
     question.answer = answer;
     question.confidence = parsed.confidence;

@@ -79,7 +79,7 @@ function Pricing() {
       currency: "INR",
       name: "InterviewIQ.AI",
       description: `${plan.name} - ${plan.credits} Credits`,
-      order_id: result.data.id,
+      order_id: result.data.orderId,
 
       handler:async function (response) {
         const verifypay = await axios.post(ServerUrl + "/api/payment/verify" ,response , {withCredentials:true})
